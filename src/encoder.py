@@ -43,7 +43,7 @@ def encode_system_event(m: SystemEvent) -> bytes:
 
 def encode_stock_directory(m: StockDirectory) -> bytes:
     out = (_header(b'R', m.locate, m.ts)
-           + STOCK_FILLER                    # 11-18 stock
+           + _alpha(m.stock, 8)              # 11-18 stock
            + _alpha(m.market_category, 1)    # 19
            + b'N'                            # 20 financial status
            + _u(m.round_lot_size, 4)         # 21-24

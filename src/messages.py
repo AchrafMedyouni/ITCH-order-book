@@ -26,6 +26,7 @@ class StockDirectory(NamedTuple):
     round_lot_size: int
     authenticity: str 
     issue_classification: str 
+    stock: str
 # E 
 class OrderExecuted(NamedTuple): 
     ts: int 
@@ -153,7 +154,8 @@ def decode_stock_directory(msg):
     round_lot_size = int.from_bytes(msg[21:25], 'big')
     authenticity = chr(msg[29])
     issue_classification = chr(msg[26])
-    return StockDirectory(ts, locate, market_category, round_lot_size, authenticity, issue_classification)
+    stock = msg[11:19].decode('ascii').rstrip()
+    return StockDirectory(ts, locate, market_category, round_lot_size, authenticity, issue_classification, stock)
 
 def decode_add_order_mpid(msg): 
     locate, ts = decode_header_helper(msg)

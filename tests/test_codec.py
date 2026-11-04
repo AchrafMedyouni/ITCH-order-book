@@ -12,7 +12,7 @@ AAPL = 24
 
 SAMPLES = [
     SystemEvent(TS, 0, 'O'),
-    StockDirectory(TS, AAPL, 'Q', 100, 'P', 'C'),
+    StockDirectory(TS, AAPL, 'Q', 100, 'P', 'C', 'AAPL'),
     StockTradingAction(TS, AAPL, 'T', ' ', ''),
     AddOrder(TS, AAPL, 20073, 'B', 100, 2779100),
     AddOrder(TS, AAPL, 20074, 'S', 300, 2786400, 'ABCD'),        # -> 'F'
