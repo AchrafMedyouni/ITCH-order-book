@@ -1,11 +1,12 @@
 import pytest
 
-from messages import (
-    decoder, AddOrder, SystemEvent, StockDirectory, OrderExecuted, StockTradingAction,
+from itchbook.decode import decoder
+from itchbook.messages import (
+    AddOrder, SystemEvent, StockDirectory, OrderExecuted, StockTradingAction,
     OrderExecutedWithPrice, OrderCancel, OrderDelete, OrderReplace, Trade,
 )
-from encoder import encode, write_itch_file
-from reader import iter_frames
+from itchbook.encode import encode, write_itch_file
+from itchbook.frames import iter_frames
 
 TS = 34_200_000_000_000      # 09:30:00.000000000
 AAPL = 24
@@ -22,6 +23,7 @@ SAMPLES = [
     OrderDelete(TS, AAPL, 20073),
     OrderReplace(TS, AAPL, 42777, 45045, 100, 2779600),
     Trade(TS, AAPL, 12, 2785900, 24441),
+    Trade(TS, AAPL, 12, 2785900, 24442, 'S'),                    # non-default side must survive decoding
 ]
 
 

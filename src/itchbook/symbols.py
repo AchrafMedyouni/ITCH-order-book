@@ -1,14 +1,15 @@
-def build_symbol_map(iterator): 
+def build_symbol_map(iterator):
+    """Map stock locate -> symbol from the stock directory (R) messages at the start of the day.
+
+    Stops at the System Event 'S' (start of system hours, 04:00): NASDAQ sends the directory
+    before it (in S120825: all 12,102 R messages, the first add order comes right after).
+    A symbol listed later in the day, e.g. an IPO, is not in the map.
+    """
     symbols = {}
-    for msg in iterator: 
+    for msg in iterator:
         if msg[0] == 0x52:
             locate = int.from_bytes(msg[1:3], 'big')
             symbols[locate] = msg[11:19].decode('ascii').rstrip()
-        elif msg[0] == 0x41:
+        elif msg[0] == 0x53 and msg[11] == 0x53:   # System Event, code 'S'
             break
     return symbols
-
-if __name__ == '__main__':
-    from reader import iter_frames as iterator
-    symbols = build_symbol_map(iterator('data/S120825-v50.txt'))
-    print([(e,symbols[e]) for e in symbols if symbols[e] == 'AAPL'])

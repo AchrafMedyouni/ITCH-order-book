@@ -122,10 +122,10 @@ class OrderBook:
         side = order.side
         level = self.bids[order.price] if side == 'B' else self.asks[order.price]
         shares_before = 0
-        for order in level.orders.values():
-            if order.ref == ref:
-                break 
-            shares_before += order.shares
+        for other in level.orders.values():
+            if other.ref == ref:
+                break
+            shares_before += other.shares
         return shares_before
 
     

@@ -2,7 +2,7 @@
 (add / best_bid / best_ask / delete / execute / cancel / replace / depth / queue_position / _check)."""
 import pytest
 
-from book import Order, OrderBook
+from itchbook.book import Order, OrderBook
 
 # Prices are raw ITCH ints (4 implied decimals): 2781000 = $278.10
 P_HI = 2781000   # 278.10

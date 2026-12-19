@@ -1,10 +1,6 @@
-"""Glue between decoded ITCH messages and OrderBook.
 
-book.py stays ITCH-agnostic; this module is the only place that knows
-which message type maps to which book operation.
-"""
-from book import Order, OrderBook
-from messages import (
+from itchbook.book import Order, OrderBook
+from itchbook.messages import (
     AddOrder,                 # A / F
     OrderExecuted,            # E
     OrderExecutedWithPrice,   # C
@@ -51,12 +47,7 @@ HANDLERS = {
 
 
 def apply(book: OrderBook, msg, locate: int):
-    """Apply one decoded message to the book of stock `locate`.
-
-    - Messages for other locates, unhandled types (S, R, P, Q, B...) and None are ignored.
-    - Returns the new trading state ('H', 'P', 'Q', 'T') if msg is an H for this locate,
-      otherwise None. The caller keeps the current state.
-    """
+    # glue between Itch and OrderBook class
     if msg is None or msg.locate != locate:
         return None
     if type(msg) is StockTradingAction:
@@ -65,3 +56,4 @@ def apply(book: OrderBook, msg, locate: int):
     if handler is not None:
         handler(book, msg)
     return None
+

@@ -5,7 +5,7 @@ Guarantees decode(encode(x)) == x for every field stored in the NamedTuples.
 Bytes the NamedTuples don't store (tracking number, stock symbol in A/F/P,
 unused R fields, ...) are filled with neutral values.
 """
-from messages import (
+from itchbook.messages import (
     AddOrder, SystemEvent, StockDirectory, OrderExecuted, StockTradingAction,
     OrderExecutedWithPrice, OrderCancel, OrderDelete, OrderReplace, Trade,
 )
@@ -32,7 +32,8 @@ def _header(msg_type: bytes, locate: int, ts: int) -> bytes:
 
 
 def _check(out: bytes, expected: int) -> bytes:
-    assert len(out) == expected, f"{out[:1]!r}: {len(out)} bytes, expected {expected}"
+    if len(out) != expected:   # not an assert: those are removed by python -O
+        raise ValueError(f"{out[:1]!r}: {len(out)} bytes, expected {expected}")
     return out
 
 

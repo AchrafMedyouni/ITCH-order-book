@@ -4,27 +4,36 @@ import pyarrow.dataset as ds
 import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
 
-DAY = pd.Timestamp("2025-12-08")
-PATH = "recordings/recorded_trades.parquet"      # the partitioned folder (stock=AAPL/, stock=JPM/, ...)
+from itchbook.paths import RECORDINGS
 
-# Tell pyarrow the partition column "stock" is a plain string (default: dictionary type)
-PART = ds.partitioning(pa.schema([("stock", pa.string())]), flavor="hive")
+PATH = RECORDINGS      # the partitioned folder (stock=AAPL/date=2025-12-08/, ...)
+
+# Tell pyarrow the partition columns are plain strings (default: dictionary type)
+PART = ds.partitioning(pa.schema([("stock", pa.string()), ("date", pa.string())]), flavor="hive")
 
 
-def load_bbo(path, symbol):
-    """Read only the stock=<symbol> folder."""
-    df = pd.read_parquet(path, partitioning=PART, filters=[("stock", "==", symbol)])
-    df["t"] = DAY + pd.to_timedelta(df["timestamp"], unit="ns")
+def load_bbo(path, symbol, date=None):
+    """Read only the stock=<symbol> folder (and date=<date> if given).
+    Timestamps are ns since midnight of the trading day, taken from the date= folder."""
+    filters = [("stock", "==", symbol)] + ([("date", "==", date)] if date else [])
+    df = pd.read_parquet(path, partitioning=PART, filters=filters)
+    dates = df["date"].unique()
+    if len(dates) != 1:
+        raise ValueError(f"{symbol}: expected one trading date, found {list(dates)}; pass date='YYYY-MM-DD'")
+    day = pd.Timestamp(dates[0])
+    df["t"] = day + pd.to_timedelta(df["timestamp"], unit="ns")
     df["bid"] = df["bid_px"] / 10_000
     df["ask"] = df["ask_px"] / 10_000
     df["spread"] = (df["ask_px"] - df["bid_px"]) / 100          # cents
     return df.set_index("t").sort_index()
 
 
-def plot_bbo(path, symbol, start=None, end=None, freq="1s"):
+def plot_bbo(path, symbol, start=None, end=None, freq="1s", date=None):
     """Show bid/ask + spread for one symbol.
-    start/end: 'HH:MM' strings to zoom. freq=None -> raw data, no resampling."""
-    df = load_bbo(path, symbol)
+    start/end: 'HH:MM' strings to zoom. freq=None -> raw data, no resampling.
+    date: 'YYYY-MM-DD', only needed when the symbol was recorded on several days."""
+    df = load_bbo(path, symbol, date)
+    DAY = df.index[0].normalize()
 
     if start or end:
         df = df.loc[f"{DAY.date()} {start or '00:00'}":f"{DAY.date()} {end or '23:59:59'}"]

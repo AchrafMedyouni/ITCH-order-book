@@ -3,14 +3,15 @@ from itertools import count
 
 import pytest
 
-from book import OrderBook
-from encoder import write_itch_file
-from messages import (
+from itchbook.book import OrderBook
+from itchbook.decode import decoder
+from itchbook.encode import write_itch_file
+from itchbook.messages import (
     AddOrder, OrderCancel, OrderDelete, OrderExecuted, OrderExecutedWithPrice,
-    OrderReplace, StockDirectory, StockTradingAction, SystemEvent, Trade, decoder,
+    OrderReplace, StockDirectory, StockTradingAction, SystemEvent, Trade,
 )
-from reader import iter_frames
-from replay import apply
+from itchbook.frames import iter_frames
+from itchbook.replay import apply
 
 LOC = 24      # "AAPL" for this synthetic day
 OTHER = 7     # another stock in the same file
